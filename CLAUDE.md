@@ -66,3 +66,8 @@
   - `MobileBackground`: fundo fixo com `src/assets/mobile/burger-fundo.jpg`: a foto inteira de `hamburger.jpeg`, sem recorte (1400×781), exibida com 66% da altura da tela (`background-size: auto 66%`, burger com ~140% da largura), com bordas dissolvidas no fundo escuro por degradê. Antes era um recorte vertical em `cover`, com zoom demais.
   - `ExplodedView`: seção "A receita, camada por camada / Cada camada no seu lugar." logo após o hero, com foto de ponta a ponta. `montado.jpg` (de `hamburger.jpeg`) se desfaz em `explodido.jpg` (de `vistaexplodida.jpeg`, mesmo recorte, 1000×904) conforme a seção sobe na tela, só com opacidade escrita direto no estilo, sem re-render. Com movimento reduzido mostra direto a vista explodida.
   - Desktop e paisagem continuam com o vídeo de fundo sincronizado à rolagem. Verificado em 390×844 (sem `<video>`, transição 0 → 0,4 → 1) e 1440×900 (vídeo presente, sem a seção).
+
+## ESTADO PARA RETOMAR (2026-12-07)
+- Trabalho commitado na branch `redesign-mobile` (a `main` ficou intocada; não houve push). Para juntar à main quando aprovar: `git switch main && git merge redesign-mobile`.
+- Servidor de desenvolvimento encerrado. Para retomar: `npm run dev` (abre em 0.0.0.0, acessível pelo celular na mesma rede pelo endereço "Network").
+- Pendente: validar o layout do celular (foto de fundo com 66% da altura + seção da vista explodida) em aparelho real.
