@@ -11,22 +11,22 @@ Marque conforme for gerando. Salve cada foto com o **nome exato** da coluna "Arq
 | ✅ | 01 | O Clássico | `burger-01.jpg` |
 | ✅ | 02 | Brasa Bacon | `burger-02.jpg` |
 | ✅ | 03 | Verde da Casa | `burger-03.jpg` |
-| ⬜ | 04 | Duplo Smash | `burger-04.jpg` |
-| ⬜ | 05 | Brasa Picante | `burger-05.jpg` |
-| ⬜ | 06 | Chicken Brasa | `burger-06.jpg` |
-| ⬜ | 07 | Combo Clássico | `combo-01.jpg` |
-| ⬜ | 08 | Combo Dupla | `combo-02.jpg` |
-| ⬜ | 09 | Batata Rústica | `acomp-01.jpg` |
-| ⬜ | 10 | Batata Cheddar & Bacon | `acomp-02.jpg` |
-| ⬜ | 11 | Onion Rings | `acomp-03.jpg` |
-| ⬜ | 12 | Nuggets da Casa | `acomp-04.jpg` |
-| ⬜ | 13 | Refrigerante lata | `bebida-01.jpg` |
-| ⬜ | 14 | Limonada da Casa | `bebida-02.jpg` |
-| ⬜ | 15 | Milkshake | `bebida-03.jpg` |
-| ⬜ | 16 | Água mineral | `bebida-04.jpg` |
-| ⬜ | 17 | Brownie na Brasa | `sobremesa-01.jpg` |
-| ⬜ | 18 | Churros | `sobremesa-02.jpg` |
-| ⬜ | 19 | Cookie Gigante | `sobremesa-03.jpg` |
+| ✅ | 04 | Duplo Smash | `burger-04.jpg` |
+| ✅ | 05 | Brasa Picante | `burger-05.jpg` |
+| ✅ | 06 | Chicken Brasa | `burger-06.jpg` |
+| ✅ | 07 | Combo Clássico | `combo-01.jpg` |
+| ✅ | 08 | Combo Dupla | `combo-02.jpg` |
+| ✅ | 09 | Batata Rústica | `acomp-01.jpg` |
+| ✅ | 10 | Batata Cheddar & Bacon | `acomp-02.jpg` |
+| ✅ | 11 | Onion Rings | `acomp-03.jpg` |
+| ✅ | 12 | Nuggets da Casa | `acomp-04.jpg` |
+| ✅ | 13 | Refrigerante lata | `bebida-01.jpg` |
+| ✅ | 14 | Limonada da Casa | `bebida-02.jpg` |
+| ✅ | 15 | Milkshake | `bebida-03.jpg` |
+| ✅ | 16 | Água mineral | `bebida-04.jpg` |
+| ✅ | 17 | Brownie na Brasa | `sobremesa-01.jpg` |
+| ✅ | 18 | Churros | `sobremesa-02.jpg` |
+| ✅ | 19 | Cookie Gigante | `sobremesa-03.jpg` |
 
 Os itens 01 a 03 já estão prontos no site; os prompts deles estão no fim deste arquivo, como referência.
 
