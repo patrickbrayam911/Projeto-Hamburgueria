@@ -71,3 +71,18 @@
 - Trabalho commitado na branch `redesign-mobile` (a `main` ficou intocada; não houve push). Para juntar à main quando aprovar: `git switch main && git merge redesign-mobile`.
 - Servidor de desenvolvimento encerrado. Para retomar: `npm run dev` (abre em 0.0.0.0, acessível pelo celular na mesma rede pelo endereço "Network").
 - Pendente: validar o layout do celular (foto de fundo com 66% da altura + seção da vista explodida) em aparelho real.
+
+## IDENTIDADE + SISTEMA DE PEDIDOS (2026-12-08)
+- **Fontes**: Space Grotesk/DM Sans/Instrument Serif saíram. Títulos em **Big Shoulders Display** (800/900, condensada, caixa alta, estilo letreiro de chapa) e texto em **Archivo**. Destaques dos títulos em laranja (`.reveal-title .accent`) no lugar do itálico serifado.
+- **Logo e favicon**: `BrasaMark` em `src/components/Brand.jsx`, um burger em camadas separadas (pães laranja, queijo e carne creme) que remete à vista explodida. Com mouse, as camadas se afastam no hover do logo. Favicon em `public/favicon.svg` (versão simplificada sobre fundo escuro) e `public/apple-touch-icon.png` (180 px, gerado do SVG).
+- **Animação de letras**: `RevealTitle` (`src/components/RevealTitle.jsx`) usa o SplitText do React Bits para revelar letra por letra os títulos de seção ao entrarem na tela (cardápio, vista explodida, manifesto e fechamento). O hero continua palavra por palavra. Sem máscara e com `overflow: visible`, porque o line-height < 1 cortava os acentos das maiúsculas ("CARDÁPIO").
+- **Cardápio** (`src/data/menu.js`): 19 itens em 5 categorias (6 burgers, 2 combos, 4 acompanhamentos, 4 bebidas e 3 sobremesas), com abas sticky (`Menu.jsx`, tabs com navegação por setas). Os cartões entram em cascata curta ao trocar de aba. As fotos são lidas com `import.meta.glob`: item sem arquivo mostra o ícone da categoria (`CardImage`). Os prompts das 16 fotos faltantes estão em `prompt.md`, com o nome de arquivo de cada uma.
+- **Sistema de pedidos** (`src/order/`, tudo simulado, nada sai do navegador):
+  - `cart.jsx`: contexto da sacola (useReducer + localStorage `brasa-cart-v1`), preço com adicionais, itens iguais agrupados, cupons fictícios `BRASA10` (10%) e `FRETEGRATIS`, taxa de entrega R$ 6,90.
+  - `ProductDialog.jsx`: personalização (ponto da carne, adicionais com limite, remover ingredientes, observação e quantidade).
+  - `CartDrawer.jsx`: Sacola → Entrega (entrega ou retirada, máscaras de telefone e CEP, CEP preenche um endereço fictício e validação com foco no primeiro erro) → Pagamento (Pix, cartão na entrega ou dinheiro com troco; sem campos de cartão) → Pedido confirmado, com número e acompanhamento que avança sozinho a cada 5 s.
+  - `Sheet.jsx`: `<dialog>` nativo (foco preso, Esc, clique fora) com entrada e saída animadas. No desktop, a janela do produto fica centralizada e a sacola é um drawer à direita; até 640 px, ambos viram bottom sheet.
+  - Header com botão "Sacola" e contador que pula a cada item; no celular, barra flutuante "Ver sacola" quando há itens. Estilos em `src/order/order.css`.
+- **Correção**: o `.scrim::before` passava das bordas e deixava a página com 429 px numa tela de 390 px (o celular dava zoom out). Resolvido com `main { overflow-x: clip }`.
+- Verificado com Playwright (o `playwright-core` de outro projeto, fora deste repositório): fluxo completo em 1440×900 e 390×844 sem erros no console; pior caso (`?data=worst`) em 320 px sem estouro horizontal; build ok.
+- Pendente: gerar as 16 fotos novas; validar no celular real.

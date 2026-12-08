@@ -15,9 +15,9 @@
   /* Respeita o notch em paisagem (viewport-fit=cover no index.html). */
   --gutter: max(clamp(20px, 6vw, 88px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  /* Big Shoulders Display: condensada, de letreiro de chapa; Archivo no texto corrido. */
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo', system-ui, sans-serif;
 
   color-scheme: dark;
   font-family: var(--font-body);
@@ -34,9 +34,19 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 body { margin: 0; }
 a { color: inherit; text-decoration: none; touch-action: manipulation; }
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
 p { text-wrap: pretty; }
-em { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: -0.02em; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+.tabular { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Títulos revelados letra por letra (RevealTitle): uma linha por span, a de destaque em laranja. */
+.reveal-title > span { display: block; }
+.reveal-title .accent { color: var(--accent); }
+.reveal-line { display: inline-block; }
+/* Títulos com line-height < 1: sem corte, senão os acentos das maiúsculas (Á, Ã) somem. */
+.reveal-line, .hero-title { overflow: visible !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 #root { isolation: isolate; }
 
@@ -73,8 +83,7 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
   text-align: center;
   background: var(--bg);
 }
-.exploded-view h2 { font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.02; letter-spacing: -0.03em; }
-.exploded-view h2 em { color: var(--accent); }
+.exploded-view h2 { font-size: clamp(3rem, 14vw, 4rem); line-height: 0.92; }
 .exploded-view > p { max-width: 30ch; font-size: 0.9375rem; line-height: 1.6; color: var(--muted); }
 .exploded-frame {
   position: relative;
@@ -111,6 +120,9 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 
 /* Scrim suave atrás de blocos de texto, no lugar de text-shadow pesado. */
+/* O scrim passa das bordas: sem isso, no celular a página fica mais larga que a tela.
+   clip (e não hidden) para não criar um contêiner de rolagem e manter as abas sticky. */
+main { overflow-x: clip; }
 .scrim { position: relative; }
 .scrim::before {
   content: '';
@@ -144,6 +156,9 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
   .button.primary:hover { background: #f07c52; }
   .button.ghost:hover { border-color: var(--ink); }
   .button:hover .arrow { transform: translate(2px, -2px); }
+  .logo:hover .layer-top { transform: translateY(-2.5px); }
+  .logo:hover .layer-cheese { transform: translateY(-1px); }
+  .logo:hover .layer-base { transform: translateY(2.5px); }
   .nav a:hover { color: var(--ink); }
   .text-link:hover { color: var(--ink); }
   .menu-card:hover { border-color: var(--line-strong); }
@@ -184,12 +199,52 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
     -webkit-backdrop-filter: blur(12px);
   }
 }
-.logo { font-family: var(--font-display); font-size: 32px; font-weight: 700; letter-spacing: -0.06em; line-height: 0.8; }
-.logo span { color: var(--accent); }
-.logo small { display: block; margin-top: 8px; font: 700 0.5625rem var(--font-body); letter-spacing: 0.28em; }
+/* Logo: as camadas do burger (BrasaMark) + nome. Com mouse, as camadas se afastam
+   como na vista explodida. */
+.logo { display: inline-flex; align-items: center; gap: 12px; }
+.brasa-mark { width: 40px; height: 40px; flex: none; overflow: visible; }
+.brasa-mark .layer { fill: var(--ink); transition: transform 260ms var(--ease-out); }
+.brasa-mark .layer-top, .brasa-mark .layer-base { fill: var(--accent); }
+.logo-text { display: flex; flex-direction: column; }
+.logo-name { font-family: var(--font-display); font-size: 34px; font-weight: 900; line-height: 0.8; text-transform: uppercase; letter-spacing: 0.02em; }
+.logo small { margin-top: 6px; font: 600 0.5625rem var(--font-body); letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
 .nav { display: flex; gap: 36px; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .nav a { transition: color 200ms ease; }
-.header .button { min-height: 44px; padding: 0 18px; gap: 18px; font-size: 0.75rem; }
+.cart-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+  transition: transform 160ms var(--ease-out), border-color 200ms ease;
+}
+.cart-button svg { width: 22px; height: 22px; }
+.cart-button:active { transform: scale(0.97); }
+.cart-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a120d;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  /* key={count} no React recria o elemento: o "pulo" roda a cada item adicionado. */
+  animation: count-bump 320ms var(--ease-out);
+}
+@keyframes count-bump { from { transform: scale(1.5); } }
+@media (hover: hover) and (pointer: fine) { .cart-button:hover { border-color: var(--ink); } }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -202,10 +257,9 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
 .hero-copy { display: flex; flex-direction: column; align-items: center; max-width: 860px; }
 .hero-title {
   margin: 26px 0 !important; /* SplitText define margin inline */
-  font-size: clamp(2.75rem, 6.4vw, 5.75rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.05em;
+  font-size: clamp(3.75rem, 9.5vw, 9rem);
+  font-weight: 900;
+  line-height: 0.88;
 }
 .hero-copy > p { max-width: 34ch; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.6; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 36px; }
@@ -217,10 +271,10 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
 .ticker { overflow: hidden; background: var(--accent); color: #1a120d; }
 .ticker-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
 .ticker-track span {
-  padding: 16px 0.6em 16px 0;
+  padding: 12px 0.6em 12px 0;
   font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 800;
   letter-spacing: 0.14em;
   white-space: nowrap;
 }
@@ -229,9 +283,51 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
 /* ---------- Cardápio ---------- */
 .menu-section { padding: 128px var(--gutter); }
 .section-top { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 0 auto 56px; max-width: 640px; text-align: center; }
-.section-top h2 { font-size: clamp(3rem, 7vw, 6rem); line-height: 1; letter-spacing: -0.05em; }
-.section-top h2 span { color: var(--accent); }
+.section-top h2 { font-size: clamp(4rem, 10vw, 8.5rem); line-height: 0.88; }
 .section-top > p { font-size: 1.0625rem; line-height: 1.6; color: var(--muted); }
+
+.menu-tabs {
+  position: sticky;
+  top: calc(var(--header-h) + 12px);
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 32px;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(16, 16, 13, 0.94);
+}
+.menu-tabs::-webkit-scrollbar { display: none; }
+.menu-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.menu-tabs button[aria-selected='true'] { background: var(--accent); color: #1a120d; }
+.tab-count { font-size: 0.75rem; opacity: 0.6; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .menu-tabs button[aria-selected='false']:hover { color: var(--ink); } }
+
+/* Ao trocar de aba, os cartões entram em cascata curta (o grid é recriado pelo key). */
+.menu-grid > .menu-card { animation: card-in 360ms var(--ease-out) both; animation-delay: calc(min(var(--i), 5) * 40ms); }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
 
 .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 390px)); justify-content: center; gap: 20px; max-width: 1240px; margin: 0 auto; }
 .menu-empty { width: fit-content; margin: 0 auto; padding: 28px 32px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface-strong); font-size: 1.0625rem; color: var(--muted); text-align: center; }
@@ -246,15 +342,17 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
 }
 .card-top { display: flex; justify-content: space-between; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; color: var(--subtle); }
 .card-top span:first-child { color: var(--accent-soft); }
-.card-image { display: grid; place-items: center; color: var(--line-strong); font-size: 2rem; aspect-ratio: 4 / 3; margin: 18px -8px 0; overflow: hidden; border-radius: 4px; background: #1d1c17; }
+.card-image { display: grid; place-items: center; color: var(--line-strong); aspect-ratio: 4 / 3; margin: 18px -8px 0; overflow: hidden; border-radius: 4px; background: #1d1c17; }
+/* Sem foto: ícone da categoria sobre um brilho de brasa. */
+.card-image[data-empty] { background: radial-gradient(circle at 50% 120%, rgba(231, 108, 64, 0.35), transparent 60%), repeating-linear-gradient(135deg, #1d1c17 0 14px, #201f19 14px 28px); color: var(--accent-soft); }
+.card-image[data-empty] svg { width: 34%; height: auto; opacity: 0.85; }
 .card-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--ease-out); }
-.card-number { margin-top: 22px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; color: var(--subtle); }
-.menu-card h3 { margin: 8px 0 12px; font-size: 1.75rem; letter-spacing: -0.04em; }
+.menu-card h3 { margin: 22px 0 10px; font-size: 2.25rem; line-height: 0.95; }
 .card-description { flex: 1; font-size: 1rem; line-height: 1.6; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .menu-card h3 { overflow-wrap: anywhere; }
 .card-bottom { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 .price { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; color: var(--subtle); }
-.price strong { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 1.75rem; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price strong { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .card-cta {
   display: inline-flex;
   align-items: center;
@@ -263,6 +361,7 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
   padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
+  background: transparent;
   flex-shrink: 0;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -287,12 +386,14 @@ em { font-family: var(--font-serif); font-weight: 400; font-style: italic; lette
 /* ---------- Manifesto + fechamento ---------- */
 .manifesto { padding: 128px var(--gutter); }
 .manifesto-copy { display: flex; flex-direction: column; align-items: center; max-width: 720px; margin: 0 auto; text-align: center; }
-.manifesto h2, .closing h2 { margin: 18px 0 22px; font-size: clamp(2.75rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -0.05em; }
+.manifesto h2, .closing h2 { margin: 18px 0 26px; font-size: clamp(3.5rem, 8vw, 7rem); line-height: 0.9; }
+.manifesto-copy h2 { text-align: center; }
 .manifesto-copy p { max-width: 46ch; margin-bottom: 18px; font-size: 1.0625rem; line-height: 1.7; color: var(--muted); }
 .manifesto-copy .button { margin-top: 14px; }
 
 .closing { display: flex; flex-direction: column; align-items: center; padding: 128px var(--gutter) 144px; text-align: center; }
-.closing h2 { font-size: clamp(3rem, 7vw, 6rem); margin-bottom: 34px; }
+.closing-copy { display: flex; flex-direction: column; align-items: center; }
+.closing h2 { font-size: clamp(4rem, 10vw, 8.5rem); margin-bottom: 34px; }
 
 /* ---------- Footer ---------- */
 footer {
@@ -316,13 +417,15 @@ footer p { font-size: 0.875rem; color: var(--subtle); }
 @media (max-width: 560px) {
   :root { --header-h: 68px; }
   .header { height: var(--header-h); }
-  .logo { font-size: 28px; }
+  .logo-name { font-size: 28px; }
+  .brasa-mark { width: 34px; height: 34px; }
+  .cart-button-label { display: none; }
+  .cart-button { padding: 0 12px; }
   .hero { padding-top: 56px; }
   .hero-actions { flex-direction: column; }
   .menu-section, .manifesto { padding-block: 96px; }
   .menu-card { padding: 20px; }
   .card-image { margin-inline: -4px; }
-  .card-number { margin-top: 20px; }
   .disclaimer { border-radius: var(--radius); }
   .footer-bottom { flex-direction: column; }
 }

@@ -1,24 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import SplitText from './SplitText';
 // Versão do vídeo original reencodada com keyframe a cada 4 quadros (ver CLAUDE.md):
 // buscas para trás deixam de decodificar o vídeo inteiro desde o início.
 import videoSrc from './assets/burger-scrub.mp4';
 import posterSrc from './assets/burger-poster.jpg';
-import burger01 from './assets/menu/burger-01.jpg';
-import burger02 from './assets/menu/burger-02.jpg';
-import burger03 from './assets/menu/burger-03.jpg';
 import mobileBackground from './assets/mobile/burger-fundo.jpg';
 import burgerAssembled from './assets/mobile/montado.jpg';
 import burgerExploded from './assets/mobile/explodido.jpg';
+import { menu } from './data/menu';
 import { pickMenu } from './dev/menuFixtures';
+import { Logo } from './components/Brand';
+import Menu from './components/Menu';
+import RevealTitle from './components/RevealTitle';
+import { CartProvider, formatPrice, useCart } from './order/cart';
+import ProductDialog from './order/ProductDialog';
+import CartDrawer from './order/CartDrawer';
 import './style.css';
-
-const menu = [
-  { number: '01', name: 'O Clássico', description: 'Pão brioche, burger artesanal, queijo cheddar, alface e nosso molho da casa.', price: 32, tag: 'O FAVORITO', image: burger01, alt: 'Burger com pão de gergelim, cheddar derretido, tomate, alface e molho da casa' },
-  { number: '02', name: 'Brasa Bacon', description: 'Burger suculento, cheddar derretido, bacon crocante e cebola caramelizada.', price: 38, tag: 'MAIS PEDIDO', image: burger02, alt: 'Burger com cheddar derretido, bacon crocante e cebola caramelizada' },
-  { number: '03', name: 'Verde da Casa', description: 'Burger vegetal, queijo, folhas frescas, tomate e maionese de ervas.', price: 35, tag: 'VEGETARIANO', image: burger03, alt: 'Burger vegetal com queijo, folhas frescas, tomate e maionese de ervas' },
-];
+import './order/order.css';
 
 // Seletor de dados de teste (break-ui), só em desenvolvimento.
 const DATA_MODES = ['demo', 'worst', 'empty', 'one'];
@@ -35,8 +34,6 @@ const FPS = 24;
 // Constante de tempo da suavização do scrub, em ms: suaviza a rolagem em degraus
 // da roda do mouse. Baseada em tempo para ter a mesma resposta em telas de 60 e 120 Hz.
 const SCRUB_TIME_CONSTANT = 75;
-
-const priceFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -172,7 +169,7 @@ function ExplodedView() {
 
   return <section className="exploded-view" aria-labelledby="receita-titulo">
     <div className="eyebrow"><span className="dot" /> A receita, camada por camada</div>
-    <h2 id="receita-titulo">Cada camada<br /><em>no seu lugar.</em></h2>
+    <RevealTitle id="receita-titulo" lines={[{ text: 'Cada camada' }, { text: 'no seu lugar.', accent: true }]} />
     <div className="exploded-frame" ref={frame}>
       <img src={burgerAssembled} alt="" width="1000" height="904" loading="lazy" decoding="async" />
       <img ref={exploded} src={burgerExploded} alt="Vista explodida do burger: pão, molho, alface, tomate, cheddar e carne separados" width="1000" height="904" loading="lazy" decoding="async" />
@@ -181,33 +178,59 @@ function ExplodedView() {
   </section>;
 }
 
-function CardImage({ src, alt }) {
-  const [failed, setFailed] = useState(!src);
-  return <div className="card-image" data-empty={failed || undefined}>
-    {failed
-      ? <span aria-hidden="true">✳</span>
-      : <img src={src} alt={alt} width="1000" height="750" loading="lazy" decoding="async" onError={() => setFailed(true)} />}
-  </div>;
-}
-
 const Arrow = ({ children = '↗' }) => <span className="arrow" aria-hidden="true">{children}</span>;
 const tickerText = 'FEITO NA BRASA ✳ BURGER DE VERDADE ✳ SEMPRE NO CAPRICHO ✳ ';
 
+
+// Botão da sacola no header; o número "pula" quando um item entra.
+function CartButton({ onOpen }) {
+  const { count } = useCart();
+  return (
+    <button type="button" className="cart-button" onClick={onOpen} aria-label={`Abrir sacola, ${count} ${count === 1 ? 'item' : 'itens'}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      </svg>
+      <span className="cart-button-label">Sacola</span>
+      {count > 0 && <span className="cart-count" key={count}>{count}</span>}
+    </button>
+  );
+}
+
+// Barra flutuante no celular quando a sacola tem itens.
+function CartBar({ onOpen, hidden }) {
+  const { count, subtotal } = useCart();
+  if (count === 0) return null;
+  return (
+    <button type="button" className="cart-bar" data-hidden={hidden || undefined} onClick={onOpen}>
+      <span className="cart-bar-count">{count}</span>
+      <span>Ver sacola</span>
+      <span className="tabular">{formatPrice(subtotal)}</span>
+    </button>
+  );
+}
+
 function App() {
   const items = import.meta.env.DEV ? pickMenu(menu, dataMode) : menu;
+  return <CartProvider menu={items}><Page items={items} /></CartProvider>;
+}
+
+function Page({ items }) {
   const mobile = useMediaQuery(PORTRAIT_QUERY);
+  const [product, setProduct] = useState(null);
+  const [cartOpen, setCartOpen] = useState(false);
+
   return <>
     {mobile ? <MobileBackground /> : <ScrollBurger />}
     <DataToggle />
-    <div className="demo-banner">PROJETO DEMONSTRATIVO · MARCA, CARDÁPIO E PREÇOS FICTÍCIOS</div>
+    <div className="demo-banner">PROJETO DEMONSTRATIVO · MARCA, CARDÁPIO, PREÇOS E PEDIDOS FICTÍCIOS</div>
 
     <header className="header">
-      <a className="logo" href="#inicio" aria-label="Brasa Burger, início">brasa<span>.</span><small>BURGER CLUB</small></a>
+      <Logo />
       <nav className="nav" aria-label="Navegação principal">
         <a href="#cardapio">Cardápio</a>
         <a href="#manifesto">Manifesto</a>
       </nav>
-      <a className="button ghost" href="#cardapio">VER CARDÁPIO <Arrow /></a>
+      <CartButton onOpen={() => setCartOpen(true)} />
     </header>
 
     <main id="inicio">
@@ -217,7 +240,7 @@ function App() {
           <SplitText tag="h1" text="A fome tem um novo lugar favorito." textAlign="center" trigger="load" splitType="words" delay={65} className="hero-title" />
           <p>Ingredientes de verdade, fogo na medida e aquele primeiro pedaço que faz tudo valer a pena.</p>
           <div className="hero-actions">
-            <a className="button primary" href="#cardapio">EXPLORAR CARDÁPIO <Arrow /></a>
+            <a className="button primary" href="#cardapio">FAZER MEU PEDIDO <Arrow /></a>
             <a className="text-link" href="#manifesto">Conheça a receita ↓</a>
           </div>
           <div className="hero-note"><span className="stars" aria-hidden="true">★★★★★</span><span>UMA EXPERIÊNCIA FEITA<br />PARA DAR VONTADE</span></div>
@@ -232,35 +255,12 @@ function App() {
         </div>
       </div>
 
-      <section className="menu-section" id="cardapio">
-        <div className="section-top scrim">
-          <div className="eyebrow"><span className="dot" /> Escolha seu favorito</div>
-          <h2>O cardápio<span>.</span></h2>
-          <p>Para toda fome, um burger à altura. Escolher só um é a parte difícil.</p>
-        </div>
-        {items.length === 0 && <p className="menu-empty">O cardápio está sendo preparado. Volte daqui a pouco.</p>}
-        <div className="menu-grid">
-          {items.map(item => (
-            <article className="menu-card" key={item.number}>
-              <div className="card-top"><span>{item.tag}</span><span aria-hidden="true">✳</span></div>
-              <CardImage src={item.image} alt={item.alt} />
-              <span className="card-number">BURGER Nº {item.number}</span>
-              <h3>{item.name}</h3>
-              <p className="card-description" title={item.description}>{item.description}</p>
-              <div className="card-bottom">
-                <span className="price">A PARTIR DE <strong>{priceFormat.format(item.price)}</strong></span>
-                <a className="card-cta" href="#aviso" aria-label={`Quero o ${item.name} (demonstração, sem pedidos)`}>Quero esse <Arrow /></a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p className="disclaimer" id="aviso">Cardápio e preços ilustrativos. Esta página é uma demonstração e não realiza pedidos.</p>
-      </section>
+      <Menu items={items} onSelect={setProduct} />
 
       <section className="manifesto" id="manifesto">
         <div className="manifesto-copy scrim">
           <div className="eyebrow light">Nosso manifesto <span aria-hidden="true">✳</span></div>
-          <h2>Sem mistério.<br /><em>Só muito sabor.</em></h2>
+          <RevealTitle lines={[{ text: 'Sem mistério.' }, { text: 'Só muito sabor.', accent: true }]} />
           <p>Acreditamos que as melhores coisas da vida são feitas com cuidado. Pão macio, ingredientes cheios de personalidade e vontade de fazer bem feito.</p>
           <p>Essa é a nossa receita para transformar qualquer pausa em um momento especial.</p>
           <a href="#cardapio" className="button ghost">VOLTAR AO CARDÁPIO <Arrow /></a>
@@ -268,20 +268,24 @@ function App() {
       </section>
 
       <section className="closing">
-        <div className="scrim" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div className="scrim closing-copy">
           <span className="eyebrow">Uma boa ideia para a sua fome</span>
-          <h2>Bateu aquela<br /><em>vontade?</em></h2>
-          <a href="#cardapio" className="button primary">VER O CARDÁPIO <Arrow /></a>
+          <RevealTitle lines={[{ text: 'Bateu aquela' }, { text: 'vontade?', accent: true }]} />
+          <a href="#cardapio" className="button primary">MONTAR MEU PEDIDO <Arrow /></a>
         </div>
       </section>
     </main>
 
     <footer>
-      <a className="logo" href="#inicio">brasa<span>.</span><small>BURGER CLUB</small></a>
+      <Logo label="Brasa Burger, voltar ao início" />
       <p>Um projeto fictício, feito para despertar ideias.</p>
       <a className="footer-top" href="#inicio">VOLTAR AO TOPO ↑</a>
       <div className="footer-bottom"><span>© BRASA BURGER · PROJETO DEMONSTRATIVO</span><span>FEITO COM VONTADE.</span></div>
     </footer>
+
+    <CartBar onOpen={() => setCartOpen(true)} hidden={cartOpen || product !== null} />
+    {product && <ProductDialog item={product} onClose={() => setProduct(null)} />}
+    {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} />}
   </>;
 }
 
