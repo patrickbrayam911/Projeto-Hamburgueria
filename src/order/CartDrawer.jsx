@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import RollText from '../components/RollText';
 import Sheet from './Sheet';
 import CardImage from '../components/CardImage';
 import { COUPONS, DELIVERY_FEE, describeLine, formatPrice, useCart } from './cart';
@@ -128,7 +129,7 @@ function CartStep({ cart, mode, onNext, onBrowse }) {
 
       <div className="drawer-footer">
         <Totals cart={cart} mode={mode} />
-        <button type="button" className="button primary wide" onClick={onNext}><span>Continuar</span><span aria-hidden="true">→</span></button>
+        <button type="button" className="button primary wide" onClick={onNext}><RollText>Continuar</RollText><span className="go-arrow" aria-hidden="true">→</span></button>
       </div>
     </>
   );
@@ -188,7 +189,7 @@ function DeliveryStep({ cart, delivery, setDelivery, onNext }) {
 
       <div className="drawer-footer">
         <Totals cart={cart} mode={delivery.mode} />
-        <button type="submit" className="button primary wide"><span>Ir para o pagamento</span><span aria-hidden="true">→</span></button>
+        <button type="submit" className="button primary wide"><RollText>Ir para o pagamento</RollText><span className="go-arrow" aria-hidden="true">→</span></button>
       </div>
     </form>
   );
@@ -245,7 +246,7 @@ function PaymentStep({ cart, delivery, onPlace }) {
         <Totals cart={cart} mode={delivery.mode} />
         <p className="demo-note">Demonstração: nenhum pedido é enviado e nada é cobrado.</p>
         <button type="submit" className="button primary wide" disabled={placing} aria-busy={placing}>
-          {placing ? <span className="placing"><span className="spinner" aria-hidden="true" />Enviando pedido…</span> : <><span>Fazer pedido</span><span className="tabular">{formatPrice(total)}</span></>}
+          {placing ? <span className="placing"><span className="spinner" aria-hidden="true" />Enviando pedido…</span> : <><RollText>Fazer pedido</RollText><span className="tabular">{formatPrice(total)}</span></>}
         </button>
       </div>
     </form>

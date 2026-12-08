@@ -13,6 +13,7 @@ import { pickMenu } from './dev/menuFixtures';
 import { Logo } from './components/Brand';
 import Menu from './components/Menu';
 import RevealTitle from './components/RevealTitle';
+import RollText from './components/RollText';
 import { CartProvider, formatPrice, useCart } from './order/cart';
 import ProductDialog from './order/ProductDialog';
 import CartDrawer from './order/CartDrawer';
@@ -178,16 +179,21 @@ function ExplodedView() {
   </section>;
 }
 
-const Arrow = ({ children = '↗' }) => <span className="arrow" aria-hidden="true">{children}</span>;
+// A seta sai pelo canto e volta pelo lado oposto no hover (o recorte fica no .arrow).
+const Arrow = ({ children = '↗' }) => <span className="arrow" aria-hidden="true"><span>{children}</span></span>;
 const tickerText = 'FEITO NA BRASA ✳ BURGER DE VERDADE ✳ SEMPRE NO CAPRICHO ✳ ';
 
 
 // Botão da sacola no header; o número "pula" quando um item entra.
 function CartButton({ onOpen }) {
   const { count } = useCart();
+  // A sacola só balança quando o número muda depois da primeira renderização
+  // (uma sacola salva no navegador não deve animar ao abrir a página).
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; }, []);
   return (
     <button type="button" className="cart-button" onClick={onOpen} aria-label={`Abrir sacola, ${count} ${count === 1 ? 'item' : 'itens'}`}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg key={`bag-${count}`} className={mounted.current ? 'bag-bump' : undefined} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
       </svg>
       <span className="cart-button-label">Sacola</span>
@@ -218,6 +224,13 @@ function Page({ items }) {
   const mobile = useMediaQuery(PORTRAIT_QUERY);
   const [product, setProduct] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
+  // Último item adicionado: o botão do cartão mostra "Na sacola" por um instante.
+  const [added, setAdded] = useState(null);
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(null), 1800);
+    return () => clearTimeout(t);
+  }, [added]);
 
   return <>
     {mobile ? <MobileBackground /> : <ScrollBurger />}
@@ -240,7 +253,7 @@ function Page({ items }) {
           <SplitText tag="h1" text="A fome tem um novo lugar favorito." textAlign="center" trigger="load" splitType="words" delay={65} className="hero-title" />
           <p>Ingredientes de verdade, fogo na medida e aquele primeiro pedaço que faz tudo valer a pena.</p>
           <div className="hero-actions">
-            <a className="button primary" href="#cardapio">FAZER MEU PEDIDO <Arrow /></a>
+            <a className="button primary" href="#cardapio"><RollText>FAZER MEU PEDIDO</RollText> <Arrow /></a>
             <a className="text-link" href="#manifesto">Conheça a receita ↓</a>
           </div>
           <div className="hero-note"><span className="stars" aria-hidden="true">★★★★★</span><span>UMA EXPERIÊNCIA FEITA<br />PARA DAR VONTADE</span></div>
@@ -255,7 +268,7 @@ function Page({ items }) {
         </div>
       </div>
 
-      <Menu items={items} onSelect={setProduct} />
+      <Menu items={items} onSelect={setProduct} addedId={added?.id} />
 
       <section className="manifesto" id="manifesto">
         <div className="manifesto-copy scrim">
@@ -263,7 +276,7 @@ function Page({ items }) {
           <RevealTitle lines={[{ text: 'Sem mistério.' }, { text: 'Só muito sabor.', accent: true }]} />
           <p>Acreditamos que as melhores coisas da vida são feitas com cuidado. Pão macio, ingredientes cheios de personalidade e vontade de fazer bem feito.</p>
           <p>Essa é a nossa receita para transformar qualquer pausa em um momento especial.</p>
-          <a href="#cardapio" className="button ghost">VOLTAR AO CARDÁPIO <Arrow /></a>
+          <a href="#cardapio" className="button ghost"><RollText>VOLTAR AO CARDÁPIO</RollText> <Arrow /></a>
         </div>
       </section>
 
@@ -271,7 +284,7 @@ function Page({ items }) {
         <div className="scrim closing-copy">
           <span className="eyebrow">Uma boa ideia para a sua fome</span>
           <RevealTitle lines={[{ text: 'Bateu aquela' }, { text: 'vontade?', accent: true }]} />
-          <a href="#cardapio" className="button primary">MONTAR MEU PEDIDO <Arrow /></a>
+          <a href="#cardapio" className="button primary"><RollText>MONTAR MEU PEDIDO</RollText> <Arrow /></a>
         </div>
       </section>
     </main>
@@ -284,7 +297,8 @@ function Page({ items }) {
     </footer>
 
     <CartBar onOpen={() => setCartOpen(true)} hidden={cartOpen || product !== null} />
-    {product && <ProductDialog item={product} onClose={() => setProduct(null)} />}
+    {product && <ProductDialog item={product} onClose={() => setProduct(null)} onAdded={() => setAdded({ id: product.id, at: Date.now() })} />}
+    <p className="sr-only" aria-live="polite">{added ? `${items.find(i => i.id === added.id)?.name} adicionado à sacola` : ''}</p>
     {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} />}
   </>;
 }

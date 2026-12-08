@@ -177,7 +177,19 @@ html:has(dialog[open]) { overflow: hidden; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 999px; }
 .stepper button { display: grid; place-items: center; width: 48px; height: 50px; border: 0; border-radius: 999px; background: transparent; font-size: 1.25rem; transition: background-color 160ms ease; }
 .stepper button:disabled { opacity: 0.35; }
-.stepper output { min-width: 2ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper output { display: inline-grid; place-items: center; min-width: 2ch; overflow: hidden; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper button { transition: background-color 160ms ease, transform 160ms var(--ease-out); }
+.stepper button:not(:disabled):active { transform: scale(0.88); }
+/* O número novo entra no sentido do toque: de baixo ao somar, de cima ao tirar. */
+.num-roll { display: block; animation: num-up 240ms var(--ease-out); }
+.num-roll[data-dir='down'] { animation-name: num-down; }
+@keyframes num-up { from { opacity: 0; transform: translateY(70%); } }
+@keyframes num-down { from { opacity: 0; transform: translateY(-70%); } }
+/* Marcar uma opção dá um "estalo" curto no controle. */
+.option input:checked { animation: check-pop 260ms var(--ease-out); }
+@keyframes check-pop { 40% { transform: scale(1.2); } }
+.option { transition: border-color 200ms ease, background-color 200ms ease, transform 160ms var(--ease-out); }
+.option:active:not([data-disabled]) { transform: scale(0.985); }
 .stepper.small button { width: 40px; height: 40px; font-size: 1rem; }
 
 .button.wide { width: 100%; }
@@ -347,10 +359,12 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* ---------- Movimento reduzido ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .num-roll, .option input:checked,
   .sheet-panel, .sheet-dialog .sheet-panel, .sheet-drawer .sheet-panel, .sheet::backdrop,
   .drawer-body > *, .cart-bar, .done-badge, .cart-count, .menu-grid > .menu-card { animation: none !important; }
   .sheet[data-closing] { display: none; }
   .tracker li[data-state='current'] .tracker-dot { animation: none; }
   .spinner { animation-duration: 1.6s; }
   .cart-bar { transition: none; }
+  .stepper button:active, .option:active { transform: none !important; }
 }

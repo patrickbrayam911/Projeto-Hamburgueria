@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import Sheet from './Sheet';
 import CardImage from '../components/CardImage';
+import RollText from '../components/RollText';
 import { formatPrice, unitPrice, useCart } from './cart';
 
 // Escolhas iniciais: em grupos de escolha única, a primeira opção já vem marcada.
@@ -14,6 +15,8 @@ export default function ProductDialog({ item, onClose, onAdded }) {
   const [removed, setRemoved] = useState([]);
   const [note, setNote] = useState('');
   const [qty, setQty] = useState(1);
+  const [dir, setDir] = useState('up'); // sentido em que o número entra ao mudar
+  const step = (d) => { setDir(d > 0 ? 'up' : 'down'); setQty(q => Math.min(20, Math.max(1, q + d))); };
   const total = unitPrice(item, selections) * qty;
   const titleId = `produto-${item.id}`;
 
@@ -97,12 +100,12 @@ export default function ProductDialog({ item, onClose, onAdded }) {
 
         <div className="product-footer">
           <div className="stepper" role="group" aria-label="Quantidade">
-            <button type="button" onClick={() => setQty(q => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Diminuir quantidade">−</button>
-            <output aria-live="polite">{qty}</output>
-            <button type="button" onClick={() => setQty(q => Math.min(20, q + 1))} disabled={qty >= 20} aria-label="Aumentar quantidade">+</button>
+            <button type="button" onClick={() => step(-1)} disabled={qty <= 1} aria-label="Diminuir quantidade">−</button>
+            <output aria-live="polite"><span className="num-roll" key={qty} data-dir={dir}>{qty}</span></output>
+            <button type="button" onClick={() => step(1)} disabled={qty >= 20} aria-label="Aumentar quantidade">+</button>
           </div>
           <button type="submit" className="button primary add-button">
-            <span>Adicionar</span><span className="tabular">{formatPrice(total)}</span>
+            <RollText>Adicionar</RollText><span className="tabular">{formatPrice(total)}</span>
           </button>
         </div>
       </form>

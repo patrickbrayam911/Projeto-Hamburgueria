@@ -145,17 +145,37 @@ main { overflow-x: clip; }
   font-weight: 700;
   letter-spacing: 0.08em;
   user-select: none;
-  transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 300ms var(--ease-out);
 }
 .button:active { transform: scale(0.97); }
-.button .arrow { transition: transform 200ms var(--ease-out); }
-.button.primary { background: var(--accent); color: #1a120d; }
+.button.primary { background: var(--accent); color: #1a120d; box-shadow: 0 10px 28px -12px rgba(231, 108, 64, 0); }
+
+/* Texto que rola letra por letra no hover (RollText): a letra sobe e a cópia entra por baixo. */
+.roll { display: inline-flex; min-width: 0; }
+.roll-chars { display: inline-flex; overflow: hidden; line-height: 1.3; }
+.roll-char { position: relative; display: inline-block; transition: transform 460ms var(--ease-out); transition-delay: calc(var(--i) * 12ms); }
+.roll-char::after { content: attr(data-c); position: absolute; left: 0; top: 100%; }
+
+/* Seta ↗: sai pelo canto de cima e volta pelo de baixo. */
+.button .arrow { display: inline-grid; overflow: hidden; }
+.button .arrow > span { display: block; }
+@keyframes arrow-loop {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  45% { transform: translate(120%, -120%); }
+  46% { transform: translate(-120%, 120%); animation-timing-function: var(--ease-out); }
+  100% { transform: none; }
+}
+.go-arrow { display: inline-block; transition: transform 260ms var(--ease-out); }
 .button.ghost { border: 1px solid var(--line-strong); background: var(--surface-strong); color: var(--ink); }
 
 @media (hover: hover) and (pointer: fine) {
   .button.primary:hover { background: #f07c52; }
   .button.ghost:hover { border-color: var(--ink); }
-  .button:hover .arrow { transform: translate(2px, -2px); }
+  .button.primary:hover { box-shadow: 0 10px 28px -12px rgba(231, 108, 64, 0.8); }
+  .button:hover .roll-char, .card-cta:hover .roll-char { transform: translateY(-100%); }
+  .button:hover .arrow > span { animation: arrow-loop 520ms; }
+  .button:hover .go-arrow { transform: translateX(4px); }
+  .card-cta:hover .cta-plus { transform: rotate(90deg); }
   .logo:hover .layer-top { transform: translateY(-2.5px); }
   .logo:hover .layer-cheese { transform: translateY(-1px); }
   .logo:hover .layer-base { transform: translateY(2.5px); }
@@ -244,6 +264,13 @@ main { overflow-x: clip; }
   animation: count-bump 320ms var(--ease-out);
 }
 @keyframes count-bump { from { transform: scale(1.5); } }
+/* A sacola "recebe" o item: afunda, pula e balança. */
+.cart-button svg.bag-bump { transform-origin: 50% 30%; animation: bag-bump 520ms var(--ease-out); }
+@keyframes bag-bump {
+  25% { transform: translateY(2px) scale(1.1, 0.9); }
+  55% { transform: translateY(-3px) rotate(-9deg); }
+  80% { transform: rotate(4deg); }
+}
 @media (hover: hover) and (pointer: fine) { .cart-button:hover { border-color: var(--ink); } }
 
 /* ---------- Hero ---------- */
@@ -304,6 +331,20 @@ main { overflow-x: clip; }
   background: rgba(16, 16, 13, 0.94);
 }
 .menu-tabs::-webkit-scrollbar { display: none; }
+/* Indicador que desliza até a aba ativa (posição medida em Menu.jsx). */
+.menu-tabs { position: relative; }
+.menu-tabs::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--pill-w, 0);
+  transform: translateX(var(--pill-x, 0));
+  border-radius: 999px;
+  background: var(--accent);
+}
+.menu-tabs[data-ready]::before { transition: transform 420ms var(--ease-out), width 420ms var(--ease-out); }
 .menu-tabs button {
   display: inline-flex;
   align-items: center;
@@ -319,9 +360,12 @@ main { overflow-x: clip; }
   font-weight: 700;
   white-space: nowrap;
   user-select: none;
-  transition: background-color 200ms ease, color 200ms ease;
+  position: relative;
+  z-index: 1;
+  transition: color 320ms ease, transform 160ms var(--ease-out);
 }
-.menu-tabs button[aria-selected='true'] { background: var(--accent); color: #1a120d; }
+.menu-tabs button:active { transform: scale(0.96); }
+.menu-tabs button[aria-selected='true'] { color: #1a120d; }
 .tab-count { font-size: 0.75rem; opacity: 0.6; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) { .menu-tabs button[aria-selected='false']:hover { color: var(--ink); } }
 
@@ -371,6 +415,13 @@ main { overflow-x: clip; }
   transition: transform 160ms var(--ease-out), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 .card-cta:active { transform: scale(0.97); }
+.cta-swap { display: inline-flex; align-items: center; gap: 8px; animation: cta-swap 280ms var(--ease-out); }
+@keyframes cta-swap { from { opacity: 0; transform: translateY(6px); } }
+.cta-plus { display: inline-block; transition: transform 320ms var(--ease-out); }
+/* Depois de adicionar: o botão fica laranja e desenha o ✓. */
+.card-cta[data-added] { background: var(--accent); border-color: var(--accent); color: #1a120d; }
+.cta-check { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; animation: check-draw 360ms 100ms var(--ease-out) forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
 
 .disclaimer {
   width: fit-content;
@@ -445,7 +496,11 @@ footer p { font-size: 0.875rem; color: var(--subtle); }
   .ticker-track { animation: none; }
   .card-image img { transition: none; }
   .button, .card-cta, .button .arrow { transition-property: background-color, color, border-color; }
-  .button:active, .card-cta:active { transform: none; }
+  .button:active, .card-cta:active, .menu-tabs button:active { transform: none; }
+  .roll-char, .cta-plus, .go-arrow { transition: none; transform: none !important; }
+  .button .arrow > span, .cart-button svg.bag-bump, .cta-swap { animation: none !important; }
+  .cta-check { animation: none; stroke-dashoffset: 0; }
+  .menu-tabs[data-ready]::before { transition: none; }
 }
 
 /* Seletor de dados de teste (apenas em desenvolvimento) */
