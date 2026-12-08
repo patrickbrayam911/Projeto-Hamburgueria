@@ -68,7 +68,7 @@
   - Desktop e paisagem continuam com o vídeo de fundo sincronizado à rolagem. Verificado em 390×844 (sem `<video>`, transição 0 → 0,4 → 1) e 1440×900 (vídeo presente, sem a seção).
 
 ## ESTADO PARA RETOMAR (2026-12-07)
-- Trabalho commitado na branch `redesign-mobile` (a `main` ficou intocada; não houve push). Para juntar à main quando aprovar: `git switch main && git merge redesign-mobile`.
+- (Atualizado em 2026-12-08) `redesign-mobile` foi juntada à `main` e enviada ao GitHub. Ver "PUBLICAÇÃO" no fim do arquivo.
 - Servidor de desenvolvimento encerrado. Para retomar: `npm run dev` (abre em 0.0.0.0, acessível pelo celular na mesma rede pelo endereço "Network").
 - Pendente: validar o layout do celular (foto de fundo com 66% da altura + seção da vista explodida) em aparelho real.
 
@@ -101,3 +101,9 @@
 
 ## ABAS DO CARDÁPIO (2026-12-08)
 - As abas ficavam presas (sticky) por cima dos cartões ao rolar, e o topo deles ("DA CASA", "Nº 18") aparecia dos lados da barra. Tentamos uma faixa escura de ponta a ponta atrás delas, mas o usuário não gostou da faixa preta. Solução final: as abas ficam no fluxo normal da página (`.menu-tabs-bar`, sem sticky e sem fundo), logo acima do grid, então nunca passam por cima dos cartões. Verificado em 1440 e 390 px; build ok.
+
+## PUBLICAÇÃO (2026-12-08)
+- `README.md` criado (descrição, funcionalidades, tecnologias, como rodar, estrutura e publicação).
+- `redesign-mobile` juntada à `main` (fast-forward) e enviada para `origin` (https://github.com/patrickbrayam911/Projeto-Hamburgueria, público).
+- O GitHub bloqueia push com o e-mail pessoal (privacidade de e-mail ativada na conta). Os commits ainda não enviados foram reescritos com o e-mail noreply do GitHub, que ficou configurado só neste repositório (`git config user.email`). Use sempre esse e-mail nos commits daqui.
+- Site atualizado: https://patrickbrayam911.github.io/Projeto-Hamburgueria/. Ele é servido pela branch `gh-pages` com o conteúdo de `dist/` e um `.nojekyll`. Para publicar de novo: `npm run build`, depois copiar `dist/` para um worktree da `gh-pages`, fazer o commit e enviar com `git push origin HEAD:gh-pages`.
