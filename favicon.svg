@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Brasa Burger: o burger em camadas separadas (vista explodida). Versão simplificada da marca para tamanhos pequenos. -->
+  <rect width="48" height="48" rx="11" fill="#141511"/>
+  <path fill="#e76c40" d="M8 21.5C8 13.5 15 8 24 8s16 5.5 16 13.5c0 .8-.7 1.5-1.5 1.5h-29C8.7 23 8 22.3 8 21.5Z"/>
+  <rect x="9" y="26.5" width="30" height="6" rx="3" fill="#f5eee2"/>
+  <path fill="#e76c40" d="M8 36h32v1.5c0 1.9-1.6 3.5-3.5 3.5h-25A3.5 3.5 0 0 1 8 37.5V36Z"/>
+</svg>
