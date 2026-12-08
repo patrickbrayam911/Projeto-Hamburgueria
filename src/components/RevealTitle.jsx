@@ -16,8 +16,8 @@ export default function RevealTitle({ lines, id, className = '', as: Tag = 'h2' 
             effect="rise"
             delay={22}
             duration={0.9}
-            threshold={0.2}
-            rootMargin="-60px"
+            threshold={0.08}
+            rootMargin="0px"
             textAlign="inherit"
             className={`reveal-line reveal-line-${i}`}
           />

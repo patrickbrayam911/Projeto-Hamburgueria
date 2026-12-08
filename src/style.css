@@ -423,7 +423,16 @@ footer p { font-size: 0.875rem; color: var(--subtle); }
   .cart-button { padding: 0 12px; }
   .hero { padding-top: 56px; }
   .hero-actions { flex-direction: column; }
-  .menu-section, .manifesto { padding-block: 96px; }
+  /* Celular: menos respiro entre seções. Somados (fim do cardápio + manifesto + fechamento),
+     os 96–144px deixavam telas inteiras só com o fundo. */
+  .hero { min-height: auto; padding-bottom: 48px; }
+  .exploded-view { padding-block: 48px 56px; }
+  .menu-section { padding-block: 64px 48px; }
+  .section-top { margin-bottom: 32px; }
+  .manifesto { padding-block: 48px; }
+  .manifesto-copy p { margin-bottom: 12px; }
+  .closing { padding-block: 40px 64px; }
+  .closing h2 { margin-bottom: 24px; }
   .menu-card { padding: 20px; }
   .card-image { margin-inline: -4px; }
   .disclaimer { border-radius: var(--radius); }
