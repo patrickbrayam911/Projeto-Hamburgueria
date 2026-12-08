@@ -98,3 +98,6 @@
 - Sacola do header: o ícone afunda, pula e balança quando a quantidade muda (não anima ao abrir a página com sacola salva).
 - Janela do produto: o número da quantidade entra de baixo ao somar e de cima ao tirar; os botões −/+ encolhem ao toque; marcar uma opção dá um "estalo" no controle e a linha encolhe levemente ao toque.
 - Tudo desligado com `prefers-reduced-motion`. Verificado com Playwright em 1440×900 e 390×844 (indicador alinhado à aba, estado "Na sacola" e volta, sem erros no console, sem estouro horizontal); build ok.
+
+## ABAS DO CARDÁPIO (2026-12-08)
+- As abas ficavam presas (sticky) por cima dos cartões ao rolar, e o topo deles ("DA CASA", "Nº 18") aparecia dos lados da barra. Tentamos uma faixa escura de ponta a ponta atrás delas, mas o usuário não gostou da faixa preta. Solução final: as abas ficam no fluxo normal da página (`.menu-tabs-bar`, sem sticky e sem fundo), logo acima do grid, então nunca passam por cima dos cartões. Verificado em 1440 e 390 px; build ok.

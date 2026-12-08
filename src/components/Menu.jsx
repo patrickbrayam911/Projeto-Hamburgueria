@@ -59,6 +59,7 @@ export default function Menu({ items, onSelect, addedId }) {
       {items.length === 0 ? (
         <p className="menu-empty">O cardápio está sendo preparado. Volte daqui a pouco.</p>
       ) : <>
+        <div className="menu-tabs-bar">
         <div className="menu-tabs" ref={tablist} role="tablist" aria-label="Categorias do cardápio">
           {available.map((c, i) => (
             <button
@@ -77,6 +78,7 @@ export default function Menu({ items, onSelect, addedId }) {
               <span className="tab-count">{items.filter(item => item.category === c.id).length}</span>
             </button>
           ))}
+        </div>
         </div>
 
         <div className="menu-grid" id="painel-cardapio" role="tabpanel" aria-labelledby={`aba-${current}`} key={current}>
