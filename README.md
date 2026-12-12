@@ -2,7 +2,7 @@
 
 Página de vendas e cardápio de uma hamburgueria fictícia, a **Brasa Burger Club**. É um projeto de estudo: marca, produtos, preços e pedidos são inventados, e nada é cobrado nem enviado.
 
-**Ver online:** https://patrickbrayam911.github.io/Projeto-Hamburgueria/
+**Ver online:** https://patrickbrayam911.github.io/HAMBURGUERIA/
 
 ## O que tem
 
@@ -46,7 +46,7 @@ npm run build     # gera a versão de produção em dist/
 npm run preview   # serve a versão de produção localmente
 ```
 
-O endereço local é `http://localhost:5173/Projeto-Hamburgueria/`. O caminho vem do `base` em `vite.config.js`, configurado para o GitHub Pages.
+O endereço local é `http://localhost:5173/HAMBURGUERIA/`. O caminho vem do `base` em `vite.config.js`, configurado para o GitHub Pages.
 
 Em desenvolvimento, um seletor no rodapé troca os dados do cardápio para testar casos extremos (`?data=demo|worst|empty|one`). Ele não entra no build de produção.
 

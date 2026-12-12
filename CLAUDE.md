@@ -104,7 +104,7 @@
 
 ## PUBLICAÇÃO (2026-12-08)
 - `README.md` criado (descrição, funcionalidades, tecnologias, como rodar, estrutura e publicação).
-- `redesign-mobile` juntada à `main` (fast-forward) e enviada para `origin` (https://github.com/patrickbrayam911/Projeto-Hamburgueria, público).
+- `redesign-mobile` juntada à `main` (fast-forward) e enviada para `origin` (https://github.com/patrickbrayam911/HAMBURGUERIA, público).
 - O GitHub bloqueia push com o e-mail pessoal (privacidade de e-mail ativada na conta). Os commits ainda não enviados foram reescritos com o e-mail noreply do GitHub, que ficou configurado só neste repositório (`git config user.email`). Use sempre esse e-mail nos commits daqui.
-- Site atualizado: https://patrickbrayam911.github.io/Projeto-Hamburgueria/. Ele é servido pela branch `gh-pages` com o conteúdo de `dist/` e um `.nojekyll`. Para publicar de novo: `npm run build`, depois copiar `dist/` para um worktree da `gh-pages`, fazer o commit e enviar com `git push origin HEAD:gh-pages`.
+- Site atualizado: https://patrickbrayam911.github.io/HAMBURGUERIA/. Ele é servido pela branch `gh-pages` com o conteúdo de `dist/` e um `.nojekyll`. Para publicar de novo: `npm run build`, depois copiar `dist/` para um worktree da `gh-pages`, fazer o commit e enviar com `git push origin HEAD:gh-pages`.
 - Validado pelo usuário no celular real em 2026-12-08, no site publicado: funcionou. Isso resolve os itens "Pendente: validar no celular real" das seções anteriores.
