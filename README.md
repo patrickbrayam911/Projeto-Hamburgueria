@@ -1,10 +1,20 @@
 # Brasa Burger — página de vendas e cardápio
 
+![Rolagem da página: o burger em vista explodida acompanha a rolagem, do hero ao cardápio e ao fechamento](docs/screenshots/scroll.gif)
+
 Página de vendas e cardápio de uma hamburgueria **fictícia**, feita como projeto de portfólio.
 O conceito: **o burger se desmonta enquanto você rola**. Um vídeo em vista explodida acompanha a rolagem
 quadro a quadro, e o cardápio leva a um pedido completo, da personalização à confirmação.
 
 **Ver online:** https://patrickbrayam911.github.io/HAMBURGUERIA/
+
+| Hero | Cardápio |
+|---|---|
+| ![Hero com o burger sobre a brasa e o botão Fazer meu pedido](docs/screenshots/hero.jpg) | ![Cardápio com abas e cartões de burgers com preço e botão Adicionar](docs/screenshots/cardapio.jpg) |
+| **Monte do seu jeito** | **Manifesto** |
+| ![Janela de personalização do produto com foto, descrição, preço e quantidade](docs/screenshots/produto.jpg) | ![Seção Manifesto sobre o burger em vista explodida](docs/screenshots/manifesto.jpg) |
+
+![Versão mobile: hero, cardápio e fechamento](docs/screenshots/mobile.jpg)
 
 ## Destaques
 
